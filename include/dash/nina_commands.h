@@ -129,7 +129,7 @@ enum class Opcode : uint8_t {
 // not necessarily carry the DATA_FLAG.
 constexpr bool ReplyUsesLen16(Opcode cmd) {
   return cmd == Opcode::kGetDatabufTcp || cmd == Opcode::kPreferencesGet ||
-         cmd == Opcode::kBleRead;
+         cmd == Opcode::kBleRead || cmd == Opcode::kBlePeek;
 }
 
 // ---------------------------------------------------------------------------

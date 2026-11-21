@@ -86,6 +86,7 @@ class Net {
   // Escape hatch for the socket layer and for diagnostics.
   NinaWifi& Driver() { return wifi_; }
   NinaFrame& Frame() { return wifi_.Frame(); }
+  NinaLink& Link() { return link_; }
 
  private:
   NinaSpiLink link_;

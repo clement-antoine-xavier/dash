@@ -6,7 +6,7 @@
 namespace dash {
 namespace {
 
-constexpr char kVersion[] = "0.3.0";
+constexpr char kVersion[] = "0.6.0";
 
 }  // namespace
 

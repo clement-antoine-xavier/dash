@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <deque>
 #include <functional>
 #include <map>
 #include <vector>
@@ -52,6 +53,24 @@ class FakeNina : public dash::NinaLink {
   // Dynamic reply, e.g. for polling a status that changes over time.
   void SetHandler(dash::nina::Opcode cmd, ReplyFn fn);
 
+  // --- BLE vHCI pipe ------------------------------------------------------
+  // KBleBegin, KBleAvailable, KBleRead, KBleWrite and friends are answered
+  // automatically. Tests inject controller-to-host HCI bytes with
+  // QueueBleHci() and inspect the HCI packets written by the host through
+  // BleWrites().
+  void QueueBleHci(const std::vector<uint8_t>& bytes);
+  void QueueBleHci(const uint8_t* bytes, size_t len);
+  size_t BlePending() const { return ble_to_host_.size(); }
+  const std::vector<std::vector<uint8_t>>& BleWrites() const {
+    return ble_writes_;
+  }
+  bool BleBegun() const { return ble_begun_; }
+  void SetBleBeginStatus(uint8_t status) { ble_begin_status_ = status; }
+  // Automatically answer host HCI command packets with a successful Command
+  // Complete event. Useful for tests that exercise higher layers without
+  // spelling out every controller reply.
+  void SetHciAutoComplete(bool enabled) { hci_auto_complete_ = enabled; }
+
   // --- observation --------------------------------------------------------
   const std::vector<std::vector<uint8_t>>& TxFrames() const {
     return tx_frames_;
@@ -63,7 +82,8 @@ class FakeNina : public dash::NinaLink {
 
  private:
   void Parse();
-  void QueueReply(dash::nina::Opcode cmd);
+  void QueueReply(const Frame& frame);
+  void QueueBleReply(const Frame& frame);
   void QueueError();
   void QueueParams(dash::nina::Opcode cmd,
                    const std::vector<std::vector<uint8_t>>& params);
@@ -86,6 +106,12 @@ class FakeNina : public dash::NinaLink {
   std::map<uint8_t, std::vector<std::vector<uint8_t>>> replies_;
   std::map<uint8_t, bool> errors_;
   std::map<uint8_t, ReplyFn> handlers_;
+
+  bool ble_begun_ = false;
+  uint8_t ble_begin_status_ = 0;
+  bool hci_auto_complete_ = false;
+  std::deque<uint8_t> ble_to_host_;
+  std::vector<std::vector<uint8_t>> ble_writes_;
 
   std::vector<std::vector<uint8_t>> tx_frames_;
   std::vector<Frame> frames_;

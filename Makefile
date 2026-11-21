@@ -10,7 +10,7 @@ INCLUDE_DIRS ?= --include-dir include
 STRICT ?= --werror
 CLEAN ?=
 
-EXAMPLES := Scan Connect HttpGet TlsGet TcpServer UdpNtp
+EXAMPLES := Scan Connect HttpGet TlsGet TcpServer UdpNtp BleInfo BleAdvertise BleLed BleNotify BleScan BleLedControl BlePeripheralExplorer BleWifiCoexist
 PROJECT_SOURCES := $(shell find include src test -type f \( -name '*.h' -o -name '*.cc' \) -not -path 'test/build/*')
 SKETCHES := dash.ino $(wildcard examples/*/*.ino)
 
@@ -35,7 +35,7 @@ format-check:
 	done
 
 headers-check:
-	@for h in src/dash_net.h include/dash/*.h; do \
+	@for h in src/dash_net.h src/dash_ble.h include/dash/*.h; do \
 		printf '#include "%s"\n' "$$h" | \
 			$(CXX) -std=c++11 -fsyntax-only -Iinclude -I. -x c++ - || exit 1; \
 	done
